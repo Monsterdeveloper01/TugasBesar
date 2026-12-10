@@ -1,0 +1,125 @@
+PROSEDUR FilterTugas()
+
+    // 1. Cek data
+    JIKA jumlah_tugas = 0 MAKA
+        TAMPILKAN "Belum ada data tugas untuk difilter."
+        KELUAR dari prosedur
+    AKHIR JIKA
+
+    TAMPILKAN menu:
+        "1. Urutkan berdasarkan Deadline terdekat"
+        "2. Filter berdasarkan Status (Belum Selesai / Selesai)"
+    BACA pilihan (hapus spasi di awal/akhir)
+
+    PILIH pilihan:
+
+        // ================= OPSI 1: URUT DEADLINE =================
+        KASUS "1":
+            TAMPILKAN judul "DAFTAR TUGAS (URUT DEADLINE TERDEKAT)"
+
+            // Siapkan array indeks [0, 1, 2, ..., jumlah_tugas-1]
+            BUAT array index_urut ukuran jumlah_tugas
+            UNTUK i = 0 SAMPAI jumlah_tugas - 1
+                index_urut[i] ← i
+            AKHIR UNTUK
+
+            format_tanggal ← "dd-MM-yyyy"
+
+            // Bubble Sort pada array indeks (bukan pada tabel data)
+            UNTUK i = 0 SAMPAI jumlah_tugas - 2
+                UNTUK j = 0 SAMPAI jumlah_tugas - i - 2
+
+                    // Ubah string deadline menjadi tanggal
+                    tgl1 ← KONVERSI_TANGGAL(data_tugas[index_urut[j]][DEADLINE], format_tanggal)
+                    JIKA konversi gagal MAKA tgl1 ← TANGGAL_MAKSIMUM
+
+                    tgl2 ← KONVERSI_TANGGAL(data_tugas[index_urut[j+1]][DEADLINE], format_tanggal)
+                    JIKA konversi gagal MAKA tgl2 ← TANGGAL_MAKSIMUM
+
+                    // Tukar jika deadline j lebih lama dari j+1
+                    JIKA tgl1 > tgl2 MAKA
+                        temp ← index_urut[j]
+                        index_urut[j] ← index_urut[j+1]
+                        index_urut[j+1] ← temp
+                    AKHIR JIKA
+
+                AKHIR UNTUK
+            AKHIR UNTUK
+
+            // Cetak tabel sesuai urutan indeks
+            CETAK header tabel (ID, JUDUL TUGAS, MATA KULIAH, DEADLINE, STATUS)
+            UNTUK i = 0 SAMPAI jumlah_tugas - 1
+                baris ← index_urut[i]
+                CETAK data_tugas[baris][ID, JUDUL, MATKUL, DEADLINE, STATUS]
+            AKHIR UNTUK
+            CETAK garis penutup
+
+        // ================= OPSI 2: FILTER STATUS =================
+        KASUS "2":
+            TAMPILKAN submenu:
+                "1. Belum Selesai"
+                "2. Selesai"
+            BACA status_pilihan (hapus spasi di awal/akhir)
+
+            // Terjemahkan angka ke teks status
+            JIKA status_pilihan = "1" MAKA
+                target_status ← "Belum Selesai"
+            JIKA TIDAK, JIKA status_pilihan = "2" MAKA
+                target_status ← "Selesai"
+            JIKA TIDAK
+                TAMPILKAN "Pilihan status tidak valid."
+                KELUAR dari kasus
+            AKHIR JIKA
+
+            // Kumpulkan indeks baris yang statusnya cocok
+            BUAT array index_status ukuran jumlah_tugas
+            total_cocok ← 0
+
+            UNTUK i = 0 SAMPAI jumlah_tugas - 1
+                JIKA huruf_kecil(data_tugas[i][STATUS]) = huruf_kecil(target_status) MAKA
+                    index_status[total_cocok] ← i
+                    total_cocok ← total_cocok + 1
+                AKHIR JIKA
+            AKHIR UNTUK
+
+            // Jika tidak ada yang cocok
+            JIKA total_cocok = 0 MAKA
+                TAMPILKAN "Tidak ada tugas dengan status " + target_status
+                KELUAR dari kasus
+            AKHIR JIKA
+
+            // Bubble Sort data yang cocok berdasarkan deadline
+            format_tanggal ← "dd-MM-yyyy"
+
+            UNTUK i = 0 SAMPAI total_cocok - 2
+                UNTUK j = 0 SAMPAI total_cocok - i - 2
+
+                    tgl1 ← KONVERSI_TANGGAL(data_tugas[index_status[j]][DEADLINE], format_tanggal)
+                    JIKA konversi gagal MAKA tgl1 ← TANGGAL_MAKSIMUM
+
+                    tgl2 ← KONVERSI_TANGGAL(data_tugas[index_status[j+1]][DEADLINE], format_tanggal)
+                    JIKA konversi gagal MAKA tgl2 ← TANGGAL_MAKSIMUM
+
+                    JIKA tgl1 > tgl2 MAKA
+                        TUKAR index_status[j] DENGAN index_status[j+1]
+                    AKHIR JIKA
+
+                AKHIR UNTUK
+            AKHIR UNTUK
+
+            // Cetak hasil
+            TAMPILKAN judul "DAFTAR TUGAS STATUS: " + HURUF_BESAR(target_status) + " (URUT DEADLINE TERDEKAT)"
+            CETAK header tabel
+            UNTUK i = 0 SAMPAI total_cocok - 1
+                baris ← index_status[i]
+                CETAK data_tugas[baris][ID, JUDUL, MATKUL, DEADLINE, STATUS]
+            AKHIR UNTUK
+            CETAK garis penutup
+
+        // ================= DEFAULT =================
+        LAINNYA:
+            TAMPILKAN "Pilihan menu tidak valid."
+
+    AKHIR PILIH
+
+AKHIR PROSEDUR

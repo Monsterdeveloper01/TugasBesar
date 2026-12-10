@@ -1,0 +1,36 @@
+PROSEDUR CariTugas()
+
+    // 1. Cek data
+    JIKA jumlah_tugas = 0 MAKA
+        TAMPILKAN "Info: belum ada data tugas untuk dicari."
+        KELUAR dari prosedur
+    AKHIR JIKA
+
+    TAMPILKAN header "CARI TUGAS"
+
+    // 2. Input kata kunci
+    BACA kata_kunci (hapus spasi di awal/akhir)
+    kata_kunci ← huruf_kecil(kata_kunci)
+
+    // Penanda apakah ada tugas yang cocok
+    ditemukan ← SALAH
+
+    CETAK header tabel (ID, JUDUL TUGAS, MATA KULIAH, DEADLINE, STATUS)
+
+    // 3. Linear search: cek ID dan Judul tiap baris
+    UNTUK i = 0 SAMPAI jumlah_tugas - 1
+        JIKA huruf_kecil(data_tugas[i][ID]) MENGANDUNG kata_kunci
+             ATAU huruf_kecil(data_tugas[i][JUDUL]) MENGANDUNG kata_kunci MAKA
+            CETAK data_tugas[i][ID, JUDUL, MATKUL, DEADLINE, STATUS]
+            ditemukan ← BENAR
+        AKHIR JIKA
+    AKHIR UNTUK
+
+    CETAK garis penutup
+
+    // 4. Jika tidak ada yang cocok
+    JIKA ditemukan = SALAH MAKA
+        TAMPILKAN "Info: tidak ada tugas yang cocok dengan kata kunci " + kata_kunci
+    AKHIR JIKA
+
+AKHIR PROSEDUR

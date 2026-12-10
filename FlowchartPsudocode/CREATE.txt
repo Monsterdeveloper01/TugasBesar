@@ -1,0 +1,48 @@
+PROSEDUR TambahTugas()
+
+    TAMPILKAN header "TAMBAH TUGAS BARU"
+
+    // 1. Cek kapasitas penyimpanan
+    JIKA jumlah_tugas >= KAPASITAS_MAX MAKA
+        TAMPILKAN "Peringatan: penyimpanan penuh."
+        KELUAR dari prosedur
+    AKHIR JIKA
+
+    // 2. Input dan validasi ID
+    BACA id_tugas
+
+    JIKA id_tugas kosong MAKA
+        TAMPILKAN "Error: ID tidak boleh kosong."
+        KELUAR dari prosedur
+    AKHIR JIKA
+
+    JIKA id_tugas sudah ada di data_tugas MAKA
+        TAMPILKAN "Error: ID duplikat, batal."
+        KELUAR dari prosedur
+    AKHIR JIKA
+
+    // 3. Input data tugas
+    BACA judul_tugas
+    BACA mata_kuliah
+    BACA deadline        // format dd-mm-yyyy
+
+    // 4. Validasi format tanggal
+    JIKA format deadline tidak valid MAKA
+        TAMPILKAN "Error: format tanggal salah."
+        KELUAR dari prosedur
+    AKHIR JIKA
+
+    // 5. Simpan data
+    status ← "Belum Selesai"
+
+    data_tugas[jumlah_tugas][ID]       ← id_tugas
+    data_tugas[jumlah_tugas][JUDUL]    ← judul_tugas
+    data_tugas[jumlah_tugas][MATKUL]   ← mata_kuliah
+    data_tugas[jumlah_tugas][DEADLINE] ← deadline
+    data_tugas[jumlah_tugas][STATUS]   ← status
+
+    jumlah_tugas ← jumlah_tugas + 1
+
+    TAMPILKAN "Sukses: tugas ditambahkan."
+
+AKHIR PROSEDUR
